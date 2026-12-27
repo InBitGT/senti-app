@@ -303,6 +303,8 @@ export const ENDPOINT = {
       `payment-service/api/suscription/${idSubscription}/cancel`,
     usage: (idSubscription: string | number) =>
       `payment-service/api/suscription/${idSubscription}/usage`,
+    limit: (key: "users" | "branches" | "warehouses", idTenant: string | number) =>
+      `payment-service/api/suscription/limit/${key}?tenant_id=${idTenant}`,
   },
   addon: {
     available: (idTenant: string | number) =>

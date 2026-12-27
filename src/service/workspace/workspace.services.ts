@@ -1,5 +1,6 @@
 import { get, post, put } from "@/apis";
 import { ENDPOINT } from "@/lib";
+import { ensureLimit } from "@/src/service/billing/limit.services";
 import { useAuthStore } from "@/src/store";
 import {
   AddMemberRequest,
@@ -52,6 +53,7 @@ export async function workspaceMembersFn() {
 
 export async function addMemberFn(data: AddMemberRequest) {
   const claims = requireClaims();
+  await ensureLimit("users");
   const response = await post<WorkspaceMember, AddMemberRequest>(
     ENDPOINT.workspace.members(claims.tenant_id),
     data,

@@ -1,6 +1,5 @@
 import * as Linking from "expo-linking";
 import { Href, router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { Platform } from "react-native";
 
 export type CheckoutOutcome = "success" | "cancel" | "dismissed";
@@ -36,8 +35,8 @@ export function resolveBillingCheckout(outcome: CheckoutOutcome) {
 
 export async function openBillingCheckout(checkoutUrl: string): Promise<CheckoutOutcome> {
   if (Platform.OS === "web") {
-    const result = await WebBrowser.openAuthSessionAsync(checkoutUrl, billingReturnPrefix());
-    return result.type === "success" ? outcomeFromUrl(result.url) ?? "dismissed" : "dismissed";
+    window.location.assign(checkoutUrl);
+    return new Promise<CheckoutOutcome>(() => undefined);
   }
 
   resolveBillingCheckout("dismissed");

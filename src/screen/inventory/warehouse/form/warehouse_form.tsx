@@ -1,3 +1,4 @@
+import { LimitError } from "@/src/service/billing/limit.services";
 import { AppInput } from "@/components/atom/AppInput/AppInput";
 import { AppSelect } from "@/components/atom/AppSelect/AppSelect";
 import { BotonBack } from "@/components/atom/BotonBack/BotonBack";
@@ -158,7 +159,10 @@ export default function WarehouseForm() {
       router.back();
     } catch (error) {
       console.log(error);
-      showToast({ message: "Error al guardar la bodega", type: "error" });
+      showToast({
+        message: error instanceof LimitError ? error.message : "Error al guardar la bodega",
+        type: "error",
+      });
     }
   };
 

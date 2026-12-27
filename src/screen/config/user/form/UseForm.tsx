@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useCustomToast } from "@/src/hooks/useCustomToast";
+import { ensureLimit, LimitError } from "@/src/service/billing/limit.services";
 import { useUser } from "@/src/hooks/useUser/useUser";
 import { useAuthStore } from "@/src/store";
 import { useUserStore } from "@/src/store/useUserStore/useUserStore";
@@ -163,6 +164,7 @@ export default function UserForm() {
 
     try {
       if (!isEdit) {
+        await ensureLimit("users");
         const newAddress = await postAddress.mutateAsync(addressPayload);
         const userPayload: UserDetail = {
           tenant_id: claims.tenant_id,
@@ -228,7 +230,10 @@ export default function UserForm() {
       router.back();
     } catch (error) {
       console.log(error);
-      showToast({ message: "Error al guardar el usuario", type: "error" });
+      showToast({
+        message: error instanceof LimitError ? error.message : "Error al guardar el usuario",
+        type: "error",
+      });
     }
   };
 

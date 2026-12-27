@@ -1,5 +1,6 @@
 import { get, post, put, remove } from "@/apis";
 import { ENDPOINT } from "@/lib";
+import { ensureLimit } from "@/src/service/billing/limit.services";
 import { useAuthStore } from "@/src/store";
 import {
     Warehouse,
@@ -22,6 +23,7 @@ export async function warehouseFn() {
 }
 
 export async function PostWarehouse(data: WarehousePayload) {
+  await ensureLimit("warehouses");
   const response = await post<WarehousePayload>(ENDPOINT.warehouse.info, data);
   if (response.code !== "201") {
     throw new Error(response.message);
