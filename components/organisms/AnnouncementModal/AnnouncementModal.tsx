@@ -3,7 +3,7 @@ import { AnnouncementKind, AppAnnouncement } from "@/src/types";
 import { Href, router } from "expo-router";
 import { Megaphone, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Image, InteractionManager, Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, InteractionManager, Linking, Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { styles } from "./AnnouncementModal.style";
 
 const KINDS: Record<AnnouncementKind, { label: string; color: string }> = {
@@ -75,13 +75,17 @@ export function AnnouncementModal() {
 
           <View style={styles.footer}>
             {current.cta_label ? (
-              <Pressable style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]} onPress={handleCta}>
-                <Text style={styles.ctaText}>{current.cta_label}</Text>
-              </Pressable>
+              <TouchableOpacity activeOpacity={0.8} onPress={handleCta} accessibilityRole="button">
+                <View style={styles.cta}>
+                  <Text style={styles.ctaText}>{current.cta_label}</Text>
+                </View>
+              </TouchableOpacity>
             ) : null}
-            <Pressable style={styles.secondary} onPress={next}>
-              <Text style={styles.secondaryText}>{isLast ? "Ahora no" : "Siguiente"}</Text>
-            </Pressable>
+            <TouchableOpacity activeOpacity={0.6} onPress={next} accessibilityRole="button">
+              <View style={styles.secondary}>
+                <Text style={styles.secondaryText}>{isLast ? "Ahora no" : "Siguiente"}</Text>
+              </View>
+            </TouchableOpacity>
             {items.length > 1 && (
               <View style={styles.dots}>
                 {items.map((a, i) => (

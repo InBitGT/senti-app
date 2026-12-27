@@ -73,10 +73,9 @@ export const styles = StyleSheet.create({
     backgroundColor: "#6366f1",
     borderRadius: 12,
     paddingVertical: 12,
+    minHeight: 46,
     alignItems: "center",
-  },
-  ctaPressed: {
-    backgroundColor: "#4f46e5",
+    justifyContent: "center",
   },
   ctaText: {
     color: "#fff",
