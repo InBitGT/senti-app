@@ -5,7 +5,7 @@ import { useAuthStore } from "@/src/store/useAuthStore";
 import { ToastProvider } from "@gluestack-ui/core/toast/creator";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { SplashScreen, Stack, useRouter } from "expo-router";
+import { SplashScreen, Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { LogBox, View } from "react-native";
@@ -41,9 +41,18 @@ export default function RootLayout() {
   const claims = useAuthStore((state) => state.claims);
   const router = useRouter();
   const [isReady, setIsReady] = useState(false);
+  const segments = useSegments() as string[];
+  const isPublicFlow =
+    segments[0] === "billing" ||
+    (!claims && segments[0] === "(auth)" && segments[1] === "Register");
 
   useEffect(() => {
     if (!isReady) return;
+
+    if (isPublicFlow) {
+      SplashScreen.hideAsync();
+      return;
+    }
 
     if (claims) {
       router.replace("/(drawer)/dashboard");
@@ -82,6 +91,22 @@ export default function RootLayout() {
                         />
                         <Stack.Screen
                           name="(auth)/Login"
+                          options={{ headerShown: false }}
+                        />
+                        <Stack.Screen
+                          name="(auth)/Register"
+                          options={{ headerShown: false }}
+                        />
+                        <Stack.Screen
+                          name="billing/checkout"
+                          options={{ headerShown: false, presentation: "modal" }}
+                        />
+                        <Stack.Screen
+                          name="billing/success"
+                          options={{ headerShown: false }}
+                        />
+                        <Stack.Screen
+                          name="billing/cancel"
                           options={{ headerShown: false }}
                         />
                       </Stack>

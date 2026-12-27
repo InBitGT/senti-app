@@ -2,12 +2,13 @@ import { Box } from "@/components/ui/box";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { hasUnseenNew, useNewBadgeStore } from "@/src/store/useNewBadgeStore";
 import { Module } from "@/src/types";
 import { getIcon } from "@/src/utils";
 import { usePathname } from "expo-router";
 import { ChevronDown, ChevronRight } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable } from "react-native";
+import { Pressable, View } from "react-native";
 import { DrawerItem } from "../DrawerItem";
 import { styles } from "./AccordionItem.style";
 
@@ -24,8 +25,12 @@ export function AccordionItem({
   const [open, setOpen] = useState(isChildActive);
 
   const IconComponent = getIcon(mod.icon);
+  const seen = useNewBadgeStore((s) => s.seen);
+  const markSeen = useNewBadgeStore((s) => s.markSeen);
+  const showDot = hasUnseenNew(mod, seen);
 
   const handlePress = () => {
+    markSeen(mod);
     if (hasChildren) {
       setOpen((o) => !o);
     } else if (mod.path) {
@@ -54,6 +59,7 @@ export function AccordionItem({
             >
               {mod.name}
             </Text>
+            {showDot && !open && <View style={styles.newDot} />}
             {open ? (
                 <ChevronDown size={16} color={isChildActive ? '#6366f1' : '#94a3b8'} />
             ) : (

@@ -17,7 +17,11 @@ export const HeaderRight = ({name}:{name:string}) => {
       }
   return (
      <HStack style={{ alignItems: 'center', gap: 12, marginRight: 8 }}>
-      <View style={{
+      <TouchableOpacity
+        activeOpacity={0.6}
+        onPress={() => router.navigate("/(drawer)/(config)/workspaces")}
+        accessibilityLabel="Mis empresas"
+        style={{
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
@@ -30,7 +34,7 @@ export const HeaderRight = ({name}:{name:string}) => {
         <Text style={{ fontSize: 13, fontWeight: '500', color: '#1a1a1a' }}>
           {name ?? 'Mi Empresa'}
         </Text>
-      </View>
+      </TouchableOpacity>
 
       <TouchableOpacity
         onPress={pressBtn}

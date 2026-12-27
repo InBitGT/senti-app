@@ -5,3 +5,4 @@ export * from "./drawer";
 export * from "./login";
 export * from "./profile";
 
+export * from "./announcement";

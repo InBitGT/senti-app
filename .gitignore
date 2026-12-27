@@ -48,3 +48,9 @@ app-example
 
 modules/*/android/build/
 modules/*/android/.gradle/
+
+*.apk
+*.aab
+
+*.apk
+*.aab

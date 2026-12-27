@@ -45,6 +45,13 @@ const routeTitles: Record<string, Record<string, string>> = {
   "(config)": {
     tenant: "Empresa",
     users: "Usuarios",
+    prep_station: "Estaciones de preparación",
+    subscription: "Suscripción",
+    plans: "Planes",
+    addons: "Add-ons",
+    workspaces: "Mis empresas",
+    members: "Miembros",
+    modules: "Menú de módulos",
   },
   "(menu)": {
     recipe: "Productos del Menú",

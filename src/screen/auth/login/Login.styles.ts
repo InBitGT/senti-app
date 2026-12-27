@@ -38,6 +38,15 @@ export const styles = StyleSheet.create({
     marginTop: 8,
     borderRadius: 10,
   },
+  registerText: {
+    textAlign: "center",
+    color: "#64748b",
+    marginTop: 4,
+  },
+  registerLink: {
+    color: "#534AB7",
+    fontWeight: "600",
+  },
   errorText: {
     height: 18,
     fontSize: 12,

@@ -6,6 +6,7 @@ export default function InventoryFormLayout() {
       <Stack.Screen name="users_form" />
       <Stack.Screen name="tenant_form" />
       <Stack.Screen name="prep_station_form" />
+      <Stack.Screen name="workspace_form" />
     </Stack>
   );
 }

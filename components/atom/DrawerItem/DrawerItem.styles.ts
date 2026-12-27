@@ -30,6 +30,13 @@ export const styles = StyleSheet.create({
     color: "#4f46e5",
     fontWeight: "600",
   },
+  newDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#3b82f6",
+    marginRight: 12,
+  },
   activeIndicator: {
     width: 6,
     height: 6,

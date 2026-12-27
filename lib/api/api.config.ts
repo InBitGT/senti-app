@@ -246,4 +246,76 @@ export const ENDPOINT = {
     board: (idBranch: string | number, prepStationIds: string) =>
       `payment-client-service/api/kitchen-ticket/board?branch_id=${idBranch}&prep_station_ids=${prepStationIds}`,
   },
+  onboarding: {
+    register: "user-service/api/user/admin",
+  },
+  businessType: {
+    public: "module-service/api/business-type/public",
+  },
+  workspace: {
+    create: "user-service/api/tenant",
+    mine: (idUser: string | number) => `user-service/api/user/${idUser}/tenant`,
+    members: (idTenant: string | number) =>
+      `user-service/api/tenant/${idTenant}/member`,
+    member: (idTenant: string | number, idUser: string | number) =>
+      `user-service/api/tenant/${idTenant}/member/${idUser}`,
+    removeMember: (idTenant: string | number, idUser: string | number) =>
+      `user-service/api/tenant/${idTenant}/member/${idUser}/remove`,
+    transferOwner: (idTenant: string | number) =>
+      `user-service/api/tenant/${idTenant}/transfer-owner`,
+  },
+  announcement: {
+    active: (idTenant: string | number, idUser: string | number, idRol?: string | number) =>
+      `module-service/api/announcement/active?tenant_id=${idTenant}&user_id=${idUser}${idRol ? `&role_id=${idRol}` : ""}`,
+    seen: (id: number, idTenant: string | number, idUser: string | number) =>
+      `module-service/api/announcement/${id}/seen?tenant_id=${idTenant}&user_id=${idUser}`,
+    click: (id: number, idTenant: string | number, idUser: string | number) =>
+      `module-service/api/announcement/${id}/click?tenant_id=${idTenant}&user_id=${idUser}`,
+  },
+  moduleMenu: {
+    detail: (idTenant: string | number, idRol?: string | number) =>
+      `module-service/api/module/menu?tenant_id=${idTenant}${idRol ? `&role_id=${idRol}` : ""}`,
+    settings: "module-service/api/tenant-module-setting",
+    settingsByTenant: (idTenant: string | number) =>
+      `module-service/api/tenant-module-setting?tenant_id=${idTenant}`,
+  },
+  billing: {
+    publicPlans: (idBusinessType?: string | number) =>
+      `payment-service/api/plan/public${idBusinessType ? `?business_type_id=${idBusinessType}` : ""}`,
+    checkout: "payment-service/api/suscription/checkout",
+    current: (idTenant: string | number) =>
+      `payment-service/api/suscription/current?tenant_id=${idTenant}`,
+    billingProfile: (idTenant: string | number) =>
+      `payment-service/api/suscription/billing-profile?tenant_id=${idTenant}`,
+    updateBillingProfile: "payment-service/api/suscription/billing-profile",
+    registerCard: "payment-service/api/suscription/card",
+    updateCard: (idSubscription: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/update-card`,
+    changePlanPreview: (idSubscription: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/change-plan/preview`,
+    changePlan: (idSubscription: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/change-plan`,
+    pause: (idSubscription: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/pause`,
+    resume: (idSubscription: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/resume`,
+    cancel: (idSubscription: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/cancel`,
+    usage: (idSubscription: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/usage`,
+  },
+  addon: {
+    available: (idTenant: string | number) =>
+      `payment-service/api/addon/available?tenant_id=${idTenant}`,
+    list: (idSubscription: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/addon`,
+    preview: (idSubscription: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/addon/preview`,
+    add: (idSubscription: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/addon`,
+    quantity: (idSubscription: string | number, idAddon: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/addon/${idAddon}/quantity`,
+    remove: (idSubscription: string | number, idAddon: string | number) =>
+      `payment-service/api/suscription/${idSubscription}/addon/${idAddon}/remove`,
+  },
 };

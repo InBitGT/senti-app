@@ -1,4 +1,5 @@
 import { HeaderRight } from "@/components/molecules/HeaderRight";
+import { AnnouncementModal } from "@/components/organisms/AnnouncementModal";
 import { DrawerContent } from "@/components/organisms/DrawerContent";
 import { useDrawer } from "@/src/hooks";
 import { useAuthStore } from "@/src/store";
@@ -104,6 +105,7 @@ export default function DrawerLayout() {
           })}
         />
       </Drawer>
+      <AnnouncementModal />
     </GestureHandlerRootView>
   );
 }

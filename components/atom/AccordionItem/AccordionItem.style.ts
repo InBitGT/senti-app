@@ -59,4 +59,11 @@ export const styles = StyleSheet.create({
     borderLeftColor: "#e2e8f0",
     marginBottom: 4,
   },
+  newDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#3b82f6",
+    marginRight: 6,
+  },
 });

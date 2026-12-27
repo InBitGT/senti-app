@@ -29,11 +29,14 @@ const api = axios.create({
   },
 });
 
+console.info("[api] baseURL", API_BASE_URL ?? "(vacío: revisa EXPO_PUBLIC_PRODUCTION_API_URL)");
+
 api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   const token = await storage.getItem("access_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  console.debug("[api] ->", config.method?.toUpperCase(), `${config.baseURL ?? ""}${config.url ?? ""}`, token ? "(con token)" : "(sin token)");
   return config;
 });
 
@@ -52,11 +55,24 @@ const processQueue = (error: unknown, token: string | null = null) => {
 };
 
 api.interceptors.response.use(
-  (response: AxiosResponse) => response,
+  (response: AxiosResponse) => {
+    console.debug("[api] <-", response.status, response.config.url, "code:", response.data?.code, "message:", response.data?.message);
+    return response;
+  },
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & {
       _retry?: boolean;
     };
+    const body = error.response?.data as { code?: string; message?: string } | undefined;
+    console.error("[api] x", originalRequest?.method?.toUpperCase(), originalRequest?.url, {
+      status: error.response?.status ?? "sin respuesta",
+      axiosCode: error.code,
+      code: body?.code,
+      message: body?.message ?? error.message,
+      hint: error.response
+        ? undefined
+        : "No hubo respuesta: red caída, URL base incorrecta, CORS (web) o servidor apagado",
+    });
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
@@ -98,7 +114,6 @@ api.interceptors.response.use(
           await storage.setItem("expires_in", String(data.data.expires_in));
         }
 
-        // Actualiza claims con el nuevo token
         useAuthStore.getState().setClaims(newToken);
 
         processQueue(null, newToken);
@@ -123,7 +138,6 @@ api.interceptors.response.use(
   },
 );
 
-// ---- HELPERS ----
 
 const handleRequest = async <T>(
   request: Promise<AxiosResponse<ApiResponse<T>>>,

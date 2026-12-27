@@ -6,6 +6,8 @@ export type Module = {
   path: string;
   parent_id: number | null;
   permissions: Permission[];
+  is_new?: boolean;
+  new_until?: string | null;
   children?: Module[];
 };
 

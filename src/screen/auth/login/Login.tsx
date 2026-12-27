@@ -6,6 +6,7 @@ import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useLogin } from "@/src/hooks";
+import { router } from "expo-router";
 import { Eye, EyeOff } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -143,6 +144,17 @@ export const LoginScreen = () => {
                 isLoading={login.isPending}
                 onPress={handleSubmit(onSubmit)}
               />
+
+              <Text size="sm" style={styles.registerText}>
+                ¿No tienes cuenta?{" "}
+                <Text
+                  size="sm"
+                  style={styles.registerLink}
+                  onPress={() => router.push("/(auth)/Register")}
+                >
+                  Registra tu negocio
+                </Text>
+              </Text>
             </VStack>
           </Box>
         </DesktopScrollView>

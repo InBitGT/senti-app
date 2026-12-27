@@ -1,9 +1,10 @@
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
+import { isUnseenNew, useNewBadgeStore } from "@/src/store/useNewBadgeStore";
 import { Module } from "@/src/types";
 import { getIcon } from "@/src/utils";
 import { usePathname } from "expo-router";
-import { Pressable } from "react-native";
+import { Pressable, View } from "react-native";
 import { styles } from "./DrawerItem.styles";
 
 export function DrawerItem({
@@ -18,9 +19,17 @@ export function DrawerItem({
   const pathname = usePathname();
   const isActive = pathname === mod.path;
   const IconComponent = getIcon(mod.icon);
+  const seen = useNewBadgeStore((s) => s.seen);
+  const markSeen = useNewBadgeStore((s) => s.markSeen);
+  const showDot = isUnseenNew(mod, seen);
+
+  const handlePress = () => {
+    markSeen(mod);
+    onNavigate(mod.path);
+  };
 
   return (
-    <Pressable onPress={() => onNavigate(mod.path)}>
+    <Pressable onPress={handlePress}>
       {({ pressed }) => (
         <HStack
           style={[
@@ -38,6 +47,7 @@ export function DrawerItem({
           <Text style={[styles.itemText, isActive && styles.itemTextActive]}>
             {mod.name}
           </Text>
+          {showDot && <View style={styles.newDot} />}
         </HStack>
       )}
     </Pressable>

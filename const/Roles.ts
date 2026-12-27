@@ -1,0 +1,1 @@
+export const ONBOARDING_ADMIN_ROLE_ID = 1;
