@@ -106,6 +106,8 @@ export interface CurrentSubscription {
   cancel_reason: string | null;
   past_due_since: string | null;
   gateway: GatewayInfo | null;
+  has_access: boolean;
+  grace_ends_at: string | null;
 }
 
 export interface ChangePlanPreview {
