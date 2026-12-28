@@ -6,11 +6,11 @@ import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useLogin } from "@/src/hooks";
-import { router } from "expo-router";
+import { Link } from "expo-router";
 import { Eye, EyeOff } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { KeyboardAvoidingView, Platform, Pressable } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "./Login.styles";
 
@@ -145,16 +145,14 @@ export const LoginScreen = () => {
                 onPress={handleSubmit(onSubmit)}
               />
 
-              <Text size="sm" style={styles.registerText}>
-                ¿No tienes cuenta?{" "}
-                <Text
-                  size="sm"
-                  style={styles.registerLink}
-                  onPress={() => router.push("/(auth)/Register")}
-                >
-                  Registra tu negocio
+              <View style={styles.registerRow}>
+                <Text size="sm" style={styles.registerText}>
+                  ¿No tienes cuenta?
                 </Text>
-              </Text>
+                <Link href="/(auth)/Register" accessibilityRole="link" style={styles.registerLink}>
+                  Registra tu negocio
+                </Link>
+              </View>
             </VStack>
           </Box>
         </DesktopScrollView>

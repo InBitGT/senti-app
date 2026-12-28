@@ -38,14 +38,22 @@ export const styles = StyleSheet.create({
     marginTop: 8,
     borderRadius: 10,
   },
+  registerRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 4,
+  },
   registerText: {
     textAlign: "center",
     color: "#64748b",
-    marginTop: 4,
   },
   registerLink: {
     color: "#534AB7",
     fontWeight: "600",
+    fontSize: 14,
   },
   errorText: {
     height: 18,
