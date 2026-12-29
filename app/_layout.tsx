@@ -2,6 +2,7 @@ import { connectSockets, disconnectSockets } from "@/apis/socket";
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import "@/global.css";
 import { useAuthStore } from "@/src/store/useAuthStore";
+import "@/src/store/useWorkspaceSessionStore";
 import { ToastProvider } from "@gluestack-ui/core/toast/creator";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -95,6 +96,10 @@ export default function RootLayout() {
                         />
                         <Stack.Screen
                           name="(auth)/Register"
+                          options={{ headerShown: false }}
+                        />
+                        <Stack.Screen
+                          name="select-workspace"
                           options={{ headerShown: false }}
                         />
                         <Stack.Screen

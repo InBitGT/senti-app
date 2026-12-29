@@ -3,8 +3,10 @@ import { EmptyHint } from "@/components/atom/EmptyHint/EmptyHint";
 import { Card, CardHeader, PageScroll } from "@/components/atom/PageLayout/PageLayout";
 import { SubscriptionStatusBadge } from "@/components/atom/SubscriptionStatusBadge/SubscriptionStatusBadge";
 import { Text } from "@/components/ui/text";
+import { useCustomToast } from "@/src/hooks/useCustomToast";
+import { useSwitchWorkspace } from "@/src/hooks/useWorkspaceGate/useSwitchWorkspace";
 import { myWorkspacesFn } from "@/src/service/workspace/workspace.services";
-import { useAuthStore } from "@/src/store";
+import { useAuthStore, useWorkspaceSessionStore } from "@/src/store";
 import { Workspace } from "@/src/types/workspace/workspace.types";
 import { formatDate } from "@/src/utils/billingFormat/billingFormat";
 import { useQuery } from "@tanstack/react-query";
@@ -19,6 +21,7 @@ import {
   Plus,
   Puzzle,
   Receipt,
+  Star,
   Users,
 } from "lucide-react-native";
 import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
@@ -55,6 +58,33 @@ const QUICK_LINKS: { label: string; description: string; icon: LucideIcon; href:
 export const WorkspacesScreen = () => {
   const claims = useAuthStore((s) => s.claims);
   const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: myWorkspacesFn });
+  const defaultTenant = useWorkspaceSessionStore((s) => (claims ? s.defaults[String(claims.sub)] : undefined));
+  const setDefault = useWorkspaceSessionStore((s) => s.setDefault);
+  const switchWorkspace = useSwitchWorkspace();
+  const { showToast } = useCustomToast();
+
+  const toggleDefault = (w: Workspace) => {
+    if (!claims) return;
+    const isDefault = defaultTenant === w.tenant_id;
+    setDefault(claims.sub, isDefault ? null : w.tenant_id);
+    showToast({
+      message: isDefault
+        ? "Te preguntaremos a qué empresa entrar al iniciar sesión."
+        : `${w.name} es ahora tu empresa predeterminada.`,
+      type: "success",
+    });
+  };
+
+  const enter = (w: Workspace) => {
+    if (switchWorkspace.isPending) return;
+    switchWorkspace.mutate(w.tenant_id, {
+      onSuccess: () => {
+        showToast({ message: `Entraste a ${w.name}.`, type: "success" });
+        router.replace("/(drawer)/dashboard");
+      },
+      onError: (e: Error) => showToast({ message: e.message, type: "error" }),
+    });
+  };
 
   if (workspaces.isLoading) {
     return (
@@ -83,7 +113,11 @@ export const WorkspacesScreen = () => {
       {current && (
         <Card>
           <CardHeader title="Empresa actual" />
-          <WorkspaceRow workspace={current} />
+          <WorkspaceRow
+            workspace={current}
+            isDefault={defaultTenant === current.tenant_id}
+            onToggleDefault={list.length > 1 ? () => toggleDefault(current) : undefined}
+          />
           <View style={styles.links}>
             {QUICK_LINKS.filter((l) => !l.ownerOnly || current.is_owner).map((link) => (
               <Pressable
@@ -124,7 +158,14 @@ export const WorkspacesScreen = () => {
         ) : (
           <View style={{ gap: 4 }}>
             {others.map((w) => (
-              <WorkspaceRow key={w.tenant_id} workspace={w} />
+              <WorkspaceRow
+                key={w.tenant_id}
+                workspace={w}
+                isDefault={defaultTenant === w.tenant_id}
+                onToggleDefault={() => toggleDefault(w)}
+                onEnter={() => enter(w)}
+                entering={switchWorkspace.isPending && switchWorkspace.variables === w.tenant_id}
+              />
             ))}
           </View>
         )}
@@ -133,7 +174,15 @@ export const WorkspacesScreen = () => {
   );
 };
 
-const WorkspaceRow = ({ workspace }: { workspace: Workspace }) => (
+type WorkspaceRowProps = {
+  workspace: Workspace;
+  isDefault?: boolean;
+  onToggleDefault?: () => void;
+  onEnter?: () => void;
+  entering?: boolean;
+};
+
+const WorkspaceRow = ({ workspace, isDefault, onToggleDefault, onEnter, entering }: WorkspaceRowProps) => (
   <View style={styles.row}>
     {workspace.picture ? (
       <Image source={{ uri: workspace.picture }} style={styles.avatar} />
@@ -153,6 +202,19 @@ const WorkspaceRow = ({ workspace }: { workspace: Workspace }) => (
       </Text>
     </View>
     <SubscriptionStatusBadge status={workspace.subscription_status} />
+    {onToggleDefault && (
+      <Pressable
+        onPress={onToggleDefault}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={isDefault ? "Quitar como predeterminada" : "Usar como predeterminada"}
+      >
+        <Star size={18} color={isDefault ? "#d97706" : "#cbd5e1"} fill={isDefault ? "#d97706" : "transparent"} />
+      </Pressable>
+    )}
+    {onEnter && (
+      <AppButton label="Entrar" fullWidth={false} outline isLoading={entering} onPress={onEnter} />
+    )}
   </View>
 );
 

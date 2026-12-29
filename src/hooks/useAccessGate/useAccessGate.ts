@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 
 const ALLOWED = ["subscription", "plans", "workspaces", "workspace_form"];
 
-export const useAccessGate = () => {
+export const useAccessGate = (paused = false) => {
   const claims = useAuthStore((s) => s.claims);
   const segments = useSegments() as string[];
   const { showToast } = useCustomToast();
@@ -16,12 +16,12 @@ export const useAccessGate = () => {
   const current = useQuery({
     queryKey: ["current-subscription"],
     queryFn: currentSubscriptionFn,
-    enabled: !!claims?.tenant_id,
+    enabled: !paused && !!claims?.tenant_id,
   });
 
   const loaded = current.isSuccess;
   const sub = current.data;
-  const blocked = loaded && (!sub || !sub.has_access);
+  const blocked = !paused && loaded && (!sub || !sub.has_access);
   const onAllowed = segments.some((s) => ALLOWED.includes(s));
   const target = sub ? "/(drawer)/(config)/subscription" : "/(drawer)/(config)/plans";
 

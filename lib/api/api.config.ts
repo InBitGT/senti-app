@@ -7,6 +7,7 @@ export const ENDPOINT = {
   auth: {
     login: "auth-service/api/auth/login",
     refreshToken: "auth-service/api/auth/refresh",
+    switchTenant: "auth-service/api/auth/switch-tenant",
     logout: "auth-service/api/auth/logout",
   },
   drawer: {

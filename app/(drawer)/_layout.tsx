@@ -4,28 +4,40 @@ import { DrawerContent } from "@/components/organisms/DrawerContent";
 import { useDrawer } from "@/src/hooks";
 import { useAccessGate } from "@/src/hooks/useAccessGate/useAccessGate";
 import { useProfileGate } from "@/src/hooks/useProfileGate/useProfileGate";
+import { useWorkspaceGate } from "@/src/hooks/useWorkspaceGate/useWorkspaceGate";
 import { useAuthStore } from "@/src/store";
 import { getGroupTitle } from "@/src/utils";
 import { useSegments } from "expo-router";
 import { Drawer } from "expo-router/drawer";
 import { useEffect } from "react";
+import { ActivityIndicator, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 export default function DrawerLayout() {
   const { drawer } = useDrawer();
-  useAccessGate();
+  const { pending } = useWorkspaceGate();
+  useAccessGate(pending);
   useProfileGate();
-  const claims = useAuthStore.getState().claims;
+  const claims = useAuthStore((s) => s.claims);
 
   const segments = useSegments();
   const isForm = segments.some((s) => s.includes("(form)"));
 
   useEffect(() => {
+    if (pending) return;
     if (claims?.role_id) {
       drawer.mutate(claims.role_id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pending, claims?.tenant_id, claims?.role_id]);
+
+  if (pending) {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#f1f5f9" }}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
