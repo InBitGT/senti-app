@@ -14,6 +14,7 @@ export interface UserInfo {
   role?: Role
   is_active: boolean
   two_fa_enabled: boolean
+  must_complete_profile?: boolean
   status: boolean
   created_at: string
   updated_at: string
@@ -64,3 +65,15 @@ export interface UpdateAddress {
   status: boolean
 }
 
+
+export interface CompleteProfileRequest {
+  first_name: string
+  last_name: string
+  username?: string
+  phone?: string
+  password: string
+  line1?: string
+  city?: string
+  state?: string
+  country?: string
+}

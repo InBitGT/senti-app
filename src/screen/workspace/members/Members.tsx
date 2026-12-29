@@ -82,7 +82,15 @@ export const MembersScreen = () => {
         if (!roleId) return;
         addMember.mutate(
           { email: value, role_id: roleId },
-          { onSuccess: done("Miembro agregado."), onError },
+          {
+            onSuccess: (member) =>
+              done(
+                member?.invited
+                  ? `Le enviamos un correo a ${value} con su contraseña temporal.`
+                  : "Miembro agregado.",
+              )(),
+            onError,
+          },
         );
         return;
       }

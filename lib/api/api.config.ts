@@ -15,6 +15,7 @@ export const ENDPOINT = {
   },
   profile: {
     infoUser: (idUser: string | number) => `user-service/api/user/${idUser}`,
+    completeProfile: "user-service/api/user/me/complete-profile",
     Address: (idAddress: string | number) =>
       `user-service/api/address/${idAddress}`,
   },

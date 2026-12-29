@@ -98,6 +98,10 @@ export default function RootLayout() {
                           options={{ headerShown: false }}
                         />
                         <Stack.Screen
+                          name="complete-profile"
+                          options={{ headerShown: false }}
+                        />
+                        <Stack.Screen
                           name="billing/checkout"
                           options={{ headerShown: false, presentation: "modal" }}
                         />

@@ -41,6 +41,7 @@ export interface WorkspaceMember {
   is_owner: boolean;
   is_active: boolean;
   last_access_at: string | null;
+  invited?: boolean;
 }
 
 export interface AddMemberRequest {
@@ -65,6 +66,8 @@ export interface MenuModule {
   source: "plan" | "addon" | "parent";
   is_recommended: boolean;
   sort_order: number | null;
+  is_new?: boolean;
+  new_until?: string | null;
   permissions?: { id: number; key: string }[];
   children?: MenuModule[];
 }

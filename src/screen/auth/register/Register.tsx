@@ -18,7 +18,7 @@ import {
   trialLabel,
 } from "@/src/utils/billingFormat/billingFormat";
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import { ArrowLeft, Check, Eye, EyeOff, Layers } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Controller, FieldPath, useForm, useWatch } from "react-hook-form";
@@ -460,12 +460,12 @@ export const RegisterScreen = () => {
             </View>
 
             {step === 0 && (
-              <Text style={styles.footer}>
-                ¿Ya tienes cuenta?{" "}
-                <Text style={styles.link} onPress={() => router.replace("/(auth)/Login")}>
+              <View style={styles.footerRow}>
+                <Text style={styles.footer}>¿Ya tienes cuenta?</Text>
+                <Link href="/(auth)/Login" dismissTo accessibilityRole="link" style={styles.link}>
                   Inicia sesión
-                </Text>
-              </Text>
+                </Link>
+              </View>
             )}
           </View>
         </DesktopScrollView>
@@ -593,6 +593,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   checkActive: { backgroundColor: "#534AB7", borderColor: "#534AB7" },
-  footer: { textAlign: "center", fontSize: 13, color: "#64748b", marginTop: 16 },
+  footerRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 4, marginTop: 16 },
+  footer: { textAlign: "center", fontSize: 13, color: "#64748b" },
   link: { color: "#534AB7", fontWeight: "600", fontSize: 13 },
 });

@@ -3,6 +3,7 @@ import { AnnouncementModal } from "@/components/organisms/AnnouncementModal";
 import { DrawerContent } from "@/components/organisms/DrawerContent";
 import { useDrawer } from "@/src/hooks";
 import { useAccessGate } from "@/src/hooks/useAccessGate/useAccessGate";
+import { useProfileGate } from "@/src/hooks/useProfileGate/useProfileGate";
 import { useAuthStore } from "@/src/store";
 import { getGroupTitle } from "@/src/utils";
 import { useSegments } from "expo-router";
@@ -13,6 +14,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 export default function DrawerLayout() {
   const { drawer } = useDrawer();
   useAccessGate();
+  useProfileGate();
   const claims = useAuthStore.getState().claims;
 
   const segments = useSegments();
