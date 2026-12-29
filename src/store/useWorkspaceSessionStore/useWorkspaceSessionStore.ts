@@ -1,46 +1,68 @@
 import { useAuthStore } from "@/src/store/useAuthStore/useAuthStore";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
 
-interface States {
-  defaults: Record<string, number>;
-  pickedFor: number | null;
+const STORAGE_KEY = "workspace-session";
+const canUseStorage = () => typeof window !== "undefined";
+
+type Saved = { defaults: Record<string, number>; pickedFor: number | null };
+
+interface States extends Saved {
+  hydrated: boolean;
   setDefault: (userId: number, tenantId: number | null) => void;
   markPicked: (userId: number) => void;
   resetSession: () => void;
 }
 
-export const useWorkspaceSessionStore = create<States>()(
-  persist(
-    (set) => ({
-      defaults: {},
-      pickedFor: null,
-      setDefault: (userId, tenantId) =>
-        set((s) => {
-          const defaults = { ...s.defaults };
-          if (tenantId) defaults[String(userId)] = tenantId;
-          else delete defaults[String(userId)];
-          return { defaults };
-        }),
-      markPicked: (userId) => set({ pickedFor: userId }),
-      resetSession: () => set({ pickedFor: null }),
-    }),
-    {
-      name: "workspace-session",
-      storage: createJSONStorage(() => AsyncStorage),
-      partialize: (s) => ({ defaults: s.defaults, pickedFor: s.pickedFor }),
-    },
-  ),
-);
+const save = (state: Saved) => {
+  if (!canUseStorage()) return;
+  AsyncStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({ defaults: state.defaults, pickedFor: state.pickedFor }),
+  ).catch(() => undefined);
+};
 
-const subscribeHydration = (cb: () => void) => useWorkspaceSessionStore.persist.onFinishHydration(cb);
-const getHydrated = () => useWorkspaceSessionStore.persist.hasHydrated();
-const getServerHydrated = () => false;
+export const useWorkspaceSessionStore = create<States>()((set, get) => ({
+  defaults: {},
+  pickedFor: null,
+  hydrated: false,
+  setDefault: (userId, tenantId) => {
+    const defaults = { ...get().defaults };
+    if (tenantId) defaults[String(userId)] = tenantId;
+    else delete defaults[String(userId)];
+    set({ defaults });
+    save(get());
+  },
+  markPicked: (userId) => {
+    set({ pickedFor: userId });
+    save(get());
+  },
+  resetSession: () => {
+    set({ pickedFor: null });
+    save(get());
+  },
+}));
 
-export const useWorkspaceSessionHydrated = () =>
-  useSyncExternalStore(subscribeHydration, getHydrated, getServerHydrated);
+export const useWorkspaceSessionHydrated = () => useWorkspaceSessionStore((s) => s.hydrated);
+
+const loadWorkspaceSession = async () => {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Partial<Saved> & { state?: Partial<Saved> }) : {};
+    const saved = parsed.state ?? parsed;
+    useWorkspaceSessionStore.setState({
+      defaults: saved.defaults ?? {},
+      pickedFor: saved.pickedFor ?? null,
+      hydrated: true,
+    });
+  } catch {
+    useWorkspaceSessionStore.setState({ hydrated: true });
+  }
+};
+
+if (canUseStorage()) {
+  void loadWorkspaceSession();
+}
 
 useAuthStore.subscribe((state, prev) => {
   if (prev.claims && !state.claims) {
