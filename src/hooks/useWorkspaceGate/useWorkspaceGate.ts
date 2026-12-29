@@ -1,5 +1,5 @@
 import { myWorkspacesFn } from "@/src/service/workspace/workspace.services";
-import { useAuthStore, useWorkspaceSessionStore } from "@/src/store";
+import { useAuthStore, useWorkspaceSessionHydrated, useWorkspaceSessionStore } from "@/src/store";
 import { useQuery } from "@tanstack/react-query";
 import { Href, router } from "expo-router";
 import { useEffect, useRef } from "react";
@@ -7,7 +7,7 @@ import { useSwitchWorkspace } from "./useSwitchWorkspace";
 
 export const useWorkspaceGate = () => {
   const claims = useAuthStore((s) => s.claims);
-  const hydrated = useWorkspaceSessionStore((s) => s.hydrated);
+  const hydrated = useWorkspaceSessionHydrated();
   const pickedFor = useWorkspaceSessionStore((s) => s.pickedFor);
   const defaults = useWorkspaceSessionStore((s) => s.defaults);
   const markPicked = useWorkspaceSessionStore((s) => s.markPicked);
